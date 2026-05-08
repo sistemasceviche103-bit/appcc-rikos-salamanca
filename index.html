@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Flipbook – Rikos Salamanca</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <header class="header">
+      <span class="header-title" id="headerTitle">Rikos Salamanca — A.P.P.C.C.</span>
+      <label class="change-btn" for="fileInput">Cambiar PDF</label>
+      <input type="file" id="fileInput" accept=".pdf">
+    </header>
+
+    <div class="upload-zone" id="uploadZone" style="display:none" onclick="document.getElementById('fileInput').click()">
+      <svg class="upload-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="12" y1="18" x2="12" y2="12"/>
+        <line x1="9" y1="15" x2="15" y2="15"/>
+      </svg>
+      <strong>Sube un PDF para verlo aquí</strong>
+      <p>Haz clic o arrastra tu archivo</p>
+    </div>
+
+    <div class="loading-bar" id="loadingBar">
+      <p id="loadingText">Cargando páginas...</p>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    </div>
+
+    <!-- Libro + sombra -->
+    <div class="book-wrapper" id="bookWrapper" style="display:none; flex-direction:column; align-items:center; gap:0;">
+      <div class="book-container" id="bookContainer"></div>
+      <div class="book-shadow"></div>
+    </div>
+
+    <div class="controls" id="controls">
+      <button id="prevBtn" onclick="flipPage(-1)" disabled>← Anterior</button>
+      <span class="page-indicator" id="pageIndicator">1 / 1</span>
+      <button id="nextBtn" onclick="flipPage(1)">Siguiente →</button>
+    </div>
+
+    <p class="hint-note">Usa las flechas del teclado ← → para navegar</p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

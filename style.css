@@ -1,0 +1,281 @@
+/* ============================
+   PDF Flipbook — style.css
+   ============================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #e2ddd7;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1a1a1a;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+/* ---- Cabecera ---- */
+.header {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #c8c3bc;
+}
+.header-title { font-size: 14px; font-weight: 500; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.change-btn {
+  font-size: 12px; color: #666; border: 1px solid #ccc; border-radius: 6px;
+  padding: 4px 12px; cursor: pointer; white-space: nowrap; background: white; transition: background 0.15s;
+}
+.change-btn:hover { background: #f0f0ee; }
+#fileInput { display: none; }
+
+/* ---- Zona de subida ---- */
+.upload-zone {
+  width: 100%; max-width: 480px; border: 2px dashed #bbb; border-radius: 14px;
+  padding: 2.5rem 2rem; text-align: center; cursor: pointer; background: #fff;
+  transition: border-color 0.2s, background 0.2s;
+}
+.upload-zone:hover { border-color: #555; background: #fafaf8; }
+.upload-icon { color: #aaa; display: block; margin: 0 auto 12px; }
+.upload-zone strong { display: block; font-size: 16px; font-weight: 500; color: #222; margin-bottom: 6px; }
+.upload-zone p { font-size: 14px; color: #888; }
+
+/* ---- Barra de progreso ---- */
+.loading-bar { display: none; width: 100%; max-width: 480px; }
+.loading-bar p { font-size: 13px; color: #666; margin-bottom: 8px; }
+.bar-track { height: 4px; background: #ddd; border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0%; background: #555; border-radius: 4px; transition: width 0.3s ease; }
+
+/* ============================
+   LIBRO
+   ============================ */
+
+.book-wrapper {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* Sombra proyectada debajo del libro */
+.book-shadow {
+  width: 88%;
+  height: 18px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.32) 0%, transparent 70%);
+  margin-top: -4px;
+  pointer-events: none;
+}
+
+/* Perspectiva general */
+.book-container {
+  position: relative;
+  width: 680px;
+  height: 480px;
+  perspective: 2400px;
+  perspective-origin: center center;
+}
+
+/* El libro en sí — lomo central */
+.book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: visible;
+  /* Textura de lomo */
+  background:
+    linear-gradient(to right,
+      #d4cfc8 0%,
+      #bfb9b1 48%,
+      #3d3830 49%,
+      #3d3830 51%,
+      #bfb9b1 52%,
+      #d4cfc8 100%);
+  box-shadow:
+    0 10px 40px rgba(0,0,0,0.30),
+    0 2px 8px rgba(0,0,0,0.20),
+    inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+/* ---- Portada (spread 0): solo media página centrada ---- */
+.book.cover-mode {
+  background:
+    linear-gradient(to right,
+      #d4cfc8 0%,
+      #c8c2ba 42%,
+      #3d3830 49.5%,
+      #3d3830 50.5%,
+      #bfb9b1 57%,
+      #d4cfc8 100%);
+}
+
+/* Mitades estáticas */
+.page-left,
+.page-right {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+.page-left  {
+  left: 0;
+  border-radius: 4px 0 0 4px;
+  box-shadow: inset -6px 0 12px rgba(0,0,0,0.07);
+}
+.page-right {
+  right: 0;
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 6px 0 12px rgba(0,0,0,0.07);
+}
+
+/* Modo portada: la derecha ocupa todo el ancho y está centrada */
+.book.cover-mode .page-right {
+  left: 50%;
+  right: 0;
+  border-radius: 0 4px 4px 0;
+}
+.book.cover-mode .page-left {
+  background: #e8e4de;
+  box-shadow: none;
+}
+
+.page-left canvas,
+.page-right canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.page-empty {
+  width: 100%; height: 100%;
+  background: #f5f3f0;
+}
+
+/* ---- Capa de animación del giro ---- */
+.flip-layer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  z-index: 20;
+  pointer-events: none;
+  /* Oculta por defecto */
+  opacity: 0;
+}
+
+.flip-layer.active {
+  opacity: 1;
+}
+
+.flip-front,
+.flip-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-front {
+  background: #fff;
+  border-radius: 0 4px 4px 0;
+  /* Sombra dinámica que se intensifica al doblar */
+  box-shadow: inset -8px 0 20px rgba(0,0,0,0.08);
+}
+
+.flip-back {
+  background: #fff;
+  border-radius: 4px 0 0 4px;
+  transform: rotateY(180deg);
+  box-shadow: inset 8px 0 20px rgba(0,0,0,0.08);
+}
+
+.flip-front canvas,
+.flip-back canvas {
+  width: 100%; height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Degradado de sombra del giro sobre flip-front */
+.flip-front-shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to left,
+    rgba(0,0,0,0.0) 60%,
+    rgba(0,0,0,0.18) 100%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.flip-layer.active .flip-front-shadow { opacity: 1; }
+
+/* Degradado de sombra sobre flip-back */
+.flip-back-shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right,
+    rgba(0,0,0,0.0) 60%,
+    rgba(0,0,0,0.14) 100%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.flip-layer.active .flip-back-shadow { opacity: 1; }
+
+/* Sombra proyectada por la hoja al girar sobre las páginas estáticas */
+.flip-cast-shadow {
+  position: absolute;
+  top: 0;
+  width: 60px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.flip-cast-shadow.on-right {
+  right: 0;
+  background: linear-gradient(to left, rgba(0,0,0,0.14), transparent);
+}
+.flip-cast-shadow.on-left {
+  left: 0;
+  background: linear-gradient(to right, rgba(0,0,0,0.14), transparent);
+}
+.flip-cast-shadow.visible { opacity: 1; }
+
+/* ---- Controles ---- */
+.controls { display: none; align-items: center; gap: 16px; }
+.controls button {
+  font-size: 13px; font-family: inherit; padding: 8px 22px; cursor: pointer;
+  border-radius: 8px; background: white; border: 1px solid #ccc; color: #222;
+  transition: background 0.15s, border-color 0.15s;
+}
+.controls button:hover:not(:disabled) { background: #f0f0ee; border-color: #999; }
+.controls button:active:not(:disabled) { transform: scale(0.97); }
+.controls button:disabled { opacity: 0.35; cursor: default; }
+.page-indicator { font-size: 13px; color: #666; min-width: 90px; text-align: center; }
+.hint-note { font-size: 12px; color: #bbb; text-align: center; }
